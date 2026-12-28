@@ -31,7 +31,8 @@ def check_distribution(root):
     # Reject links before reading their contents, including directory links that
     # pathlib traversal might otherwise omit and broken links that look absent.
     for directory, dirs, names in os.walk(root, followlinks=False):
-        dirs[:] = [name for name in dirs if name not in IGNORED_DIRECTORIES]
+        if not Path(directory).is_relative_to(package):
+            dirs[:] = [name for name in dirs if name not in IGNORED_DIRECTORIES]
         for name in dirs + names:
             path = Path(directory) / name
             if path.is_symlink():
@@ -100,6 +101,8 @@ def check_distribution(root):
             errors.append("Invalid UI short description length")
     if not (package / "LICENSE").is_file():
         errors.append("Package license missing")
+    elif read(package / "LICENSE") != read(root / "LICENSE"):
+        errors.append("Package license differs from repository license")
     for path in files:
         if path.suffix != ".md":
             continue
@@ -108,7 +111,11 @@ def check_distribution(root):
             errors.append(f"Personal path or token-like content: {path.relative_to(root)}")
         boundary = package if path.is_relative_to(package) else root
         for target in markdown_targets(content):
-            parsed = urlsplit(target)
+            try:
+                parsed = urlsplit(target)
+            except ValueError:
+                errors.append(f"Malformed link in {path.relative_to(root)}")
+                continue
             if parsed.scheme in {"http", "https", "mailto"}:
                 continue
             if parsed.scheme or parsed.netloc:
@@ -116,7 +123,11 @@ def check_distribution(root):
                 continue
             if not parsed.path:
                 continue
-            resolved = (path.parent / unquote(parsed.path)).resolve()
+            try:
+                resolved = (path.parent / unquote(parsed.path)).resolve()
+            except (OSError, ValueError, RuntimeError):
+                errors.append(f"Invalid relative link: {path.relative_to(root)} -> {target}")
+                continue
             if not resolved.is_relative_to(boundary) or not resolved.is_file():
                 errors.append(f"Invalid relative link: {path.relative_to(root)} -> {target}")
     return errors

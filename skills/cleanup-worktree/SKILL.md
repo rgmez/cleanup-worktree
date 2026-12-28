@@ -3,7 +3,7 @@ name: cleanup-worktree
 description: Close a completed Git task after verifying its merge, preserve pending work and evidence, and retire its eligible temporary worktree. Use for post-merge task closure, not general disk cleanup or active simulator management.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   supported-runtimes: "claude-code, github-copilot, cursor, codex, skills.sh"
 ---
 
@@ -48,6 +48,9 @@ Read [integration and retention checks](references/verification.md).
   If ownership or activity cannot be established, retain it.
 - Inspect tracked, untracked and ignored files, local-only commits, nested
   repositories and submodules. A clean Git status does not protect ignored data.
+- Retain locked or prunable entries, unfinished Git operations and worktrees
+  with hidden index flags until independently reviewed. Never unlock, clear
+  flags or finish an operation to make a checkout eligible.
 - Preserve requested logs, test results and other useful evidence before removal.
   Do not stash, reset, commit, move or delete unexplained content to make the
   checkout eligible. Treat those as separate decisions.
@@ -105,5 +108,5 @@ filesystem snapshots may affect. Retiring a checkout leaves its branch intact.
 
 ## Version
 
-0.1.1. Post-merge task closure and eligible temporary-worktree retirement;
-simulator resources remain diagnostic-only.
+0.1.2. Check for hidden edits, unfinished operations and locked worktrees before
+retirement. Simulator resources remain diagnostic-only.

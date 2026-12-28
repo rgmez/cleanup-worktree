@@ -37,10 +37,10 @@ local filesystem access and Git on macOS or Linux. Cloud environments do not
 gain access to your Mac by installing it.
 
 The `rgmez/cleanup-worktree@cleanup-worktree` shorthand is also supported. To pin
-the initial release, use:
+this release, use:
 
 ```sh
-npx skills add https://github.com/rgmez/cleanup-worktree/tree/v0.1.0 --skill cleanup-worktree
+npx skills add https://github.com/rgmez/cleanup-worktree/tree/v0.1.2 --skill cleanup-worktree
 ```
 
 ## Example requests
@@ -64,13 +64,13 @@ Installation alone does not authorize retirement or create a post-merge hook.
 | [simslim](https://github.com/MobAI-App/simslim) | Reduce simulator memory use by disabling selected services | Changes test capabilities; does not manage task ownership |
 
 The companion skill and simslim are optional. This skill does not duplicate their
-execution machinery. Simulators remain diagnostic-only in version 0.1.0. There
+execution machinery. Simulators remain diagnostic-only. There
 is no simulator pool, concurrency controller or automatic disk cleaner here.
 
 ## Safety and validation
 
-A clean Git status is insufficient: ignored files, unpushed work and nested
-repositories can still matter. Squash merges require exact hosting evidence;
+A clean Git status is insufficient: hidden index flags, unfinished Git operations,
+ignored files and nested repositories can still matter. Squash merges require exact hosting evidence;
 matching a branch name to an old PR is insufficient. Shared or active worktrees
 are retained. The primary checkout is never retired.
 
@@ -90,9 +90,9 @@ An installable GitHub repository does not imply confirmed skills.sh indexing.
 
 ## Releases
 
-- Current version: **0.1.1**.
+- Current version: **0.1.2**.
 - [Changelog](CHANGELOG.md).
-- [Release notes](.github/RELEASE_NOTES_0.1.1.md).
+- [Release notes](.github/RELEASE_NOTES_0.1.2.md).
 - [Release process](docs/releasing.md) and [release template](.github/RELEASE_TEMPLATE.md).
 - [GitHub Releases](https://github.com/rgmez/cleanup-worktree/releases).
 

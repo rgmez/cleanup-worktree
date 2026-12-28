@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2] - 2026-12-28
+
+### Fixed
+
+- Retain worktrees with hidden index flags, unfinished operations or locks.
+- Reject mismatched package licenses, symlinks in excluded package directories
+  and malformed link targets during distribution checks.
+
 ## [0.1.1] - 2026-10-30
 
 ### Fixed
@@ -44,3 +52,4 @@
 
 [0.1.0]: https://github.com/rgmez/cleanup-worktree/releases/tag/v0.1.0
 [0.1.1]: https://github.com/rgmez/cleanup-worktree/releases/tag/v0.1.1
+[0.1.2]: https://github.com/rgmez/cleanup-worktree/releases/tag/v0.1.2

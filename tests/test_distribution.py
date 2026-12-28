@@ -31,6 +31,18 @@ class DistributionTests(unittest.TestCase):
     def test_current_package_is_valid(self):
         self.assertEqual(validator.check_distribution(self.root), [])
 
+    def test_package_license_must_match_repository(self):
+        (self.package / "LICENSE").write_text("Different terms")
+        self.assert_rejected("license differs")
+
+    def test_malformed_link_is_a_diagnostic(self):
+        self.append_link("[Broken](https://[broken)")
+        self.assert_rejected("Malformed link")
+
+    def test_ignored_directory_link_inside_package_is_rejected(self):
+        (self.package / ".venv").symlink_to(self.root / "docs", target_is_directory=True)
+        self.assert_rejected("Symbolic link")
+
     def test_reference_within_package_is_valid(self):
         self.append_link("[Details](references/verification.md)")
         self.assertEqual(validator.check_distribution(self.root), [])

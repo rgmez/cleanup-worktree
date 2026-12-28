@@ -5,13 +5,34 @@ folder names or recency. Example inspection commands, with actual safely quoted
 paths supplied by the agent:
 
 ```sh
-git -C /absolute/repository worktree list --porcelain
+git -C /absolute/repository worktree list --porcelain -z
 git -C /absolute/temporary-worktree rev-parse --show-toplevel
 git -C /absolute/temporary-worktree rev-parse HEAD
-git -C /absolute/temporary-worktree status --porcelain=v1 --untracked-files=all
-git -C /absolute/temporary-worktree ls-files --others --ignored --exclude-standard
+git -C /absolute/temporary-worktree --no-optional-locks status --porcelain=v1 --untracked-files=all --ignore-submodules=none -z
+git -C /absolute/temporary-worktree ls-files -v -z
+git -C /absolute/temporary-worktree ls-files --others --ignored --exclude-standard -z
 git -C /absolute/temporary-worktree submodule status --recursive
 ```
+
+Read the NUL-delimited output directly. Do not split paths on whitespace or
+store NUL bytes in shell variables. Retain the checkout on command failure,
+incomplete inspection, a locked or prunable registration, or an unexpected HEAD.
+Never prune, unlock or repair the registration during this check.
+
+## Hidden changes and unfinished operations
+
+A clean status can hide local edits. In the output of `ls-files -v -z`, a
+lowercase tag indicates assume-unchanged. An `S` or `s` indicates skip-worktree,
+including sparse checkouts. Retain for separate review if either flag is present.
+Do not reset these flags or change the sparse checkout.
+
+Check worktree-specific Git state, including paused operations with a clean
+index. Resolve each marker via `git -C /absolute/temporary-worktree rev-parse
+--git-path <marker>` from that checkout. Interpret relative results there.
+Check for `MERGE_HEAD`, `CHERRY_PICK_HEAD`, `REVERT_HEAD`, `rebase-merge`,
+`rebase-apply`, `sequencer`, `BISECT_START` and `index.lock`. Retain on any
+marker or inspection error. Do not abort, continue or remove state. Repeat
+these checks immediately before retirement.
 
 ## Integration evidence
 
